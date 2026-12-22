@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mavis Study AI" />
+  <meta name="theme-color" content="#1f3a5f" />
+  <title>Mavis — JHS 1 Study Buddy</title>
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231f3a5f'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Georgia, serif' font-size='92' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #e9eef6;
+      --text: #1b2430;
+      --muted: #5d6c80;
+      --accent: #1f5fa8;
+      --accent-soft: #dce8f7;
+      --danger: #b43c32;
+      --border: #d5dfec;
+      --user-bg: #1f3a5f;
+      --user-text: #ffffff;
+      --shadow: 0 10px 30px rgba(27, 36, 48, 0.14);
+    }
+    body.dark {
+      --bg: #101620;
+      --surface: #182230;
+      --surface-2: #223044;
+      --text: #eef3fa;
+      --muted: #9eb0c7;
+      --accent: #5b9cf0;
+      --accent-soft: #203754;
+      --danger: #ef746b;
+      --border: #2c3d54;
+      --user-bg: #3b7dd8;
+      --user-text: #ffffff;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .hamburger-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--user-bg);
+      color: var(--user-text);
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-info h1 { font-size: 16px; font-weight: 700; line-height: 1.1; }
+    .brand-info span { font-size: 11px; color: var(--muted); }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Slide-out Hamburger Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 85vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 45;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .drawer-header h2 { font-size: 17px; font-weight: 700; }
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+    .drawer-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .subjects-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subject-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s ease;
+    }
+    .subject-btn:active { background: var(--accent-soft); border-color: var(--accent); }
+    .subject-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .drawer-chats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .chat-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .chat-item-info { flex: 1; min-width: 0; }
+    .chat-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .drawer-action {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-action.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      justify-content: center;
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+      -webkit-overflow-scrolling: touch;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .msg.pressing { transform: scale(0.97); opacity: 0.85; }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .mini-btn {
+      font-size: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mini-btn.danger { color: var(--danger); }
+
+    /* Long-Press Action Menu */
+    .action-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 70;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .action-backdrop.open { display: flex; }
+    .action-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 14px 16px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .action-btn:last-child { border-bottom: none; }
+    .action-btn.danger { color: var(--danger); }
+    .action-btn.cancel { color: var(--muted); font-weight: 500; }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 15px;
+      max-height: 120px;
+      font-family: inherit;
+      outline: none;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 12px; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header">
+      <h2>Mavis Study Menu</h2>
+      <button id="closeDrawerBtn" class="mini-btn" type="button">Close</button>
+    </div>
+
+    <button id="newChatDrawerBtn" class="drawer-action primary" type="button">+ New Study Chat</button>
+
+    <div class="drawer-scroll">
+      <div class="drawer-section-label">JHS 1 Subjects</div>
+      <div id="subjectsList" class="subjects-grid"></div>
+
+      <div class="drawer-section-label">Your Study Chats</div>
+      <div id="chatList" class="drawer-chats"></div>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="themeDrawerBtn" class="drawer-action" type="button">
+        <span>Theme</span><span id="themeDrawerState">Light</span>
+      </button>
+      <button id="settingsDrawerBtn" class="drawer-action" type="button">
+        <span>Settings & API Key</span><span>→</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="app">
+    <header>
+      <div class="header-left">
+        <button id="menuBtn" class="hamburger-btn" type="button" aria-label="Open menu">☰</button>
+        <div class="avatar">M</div>
+        <div class="brand-info">
+          <h1>Mavis Study Buddy</h1>
+          <span id="statusLabel">Add API Key in Menu</span>
+        </div>
+      </div>
+      <button id="newChatTopBtn" class="pill" type="button">+ New</button>
+    </header>
+
+    <div id="messages" class="messages"></div>
+
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Ask about any JHS 1 subject..."></textarea>
+      <button id="sendBtn" class="icon-btn" type="button" title="Send">➤</button>
+    </div>
+  </div>
+
+  <!-- Long-Press Action Sheet -->
+  <div id="actionBackdrop" class="action-backdrop">
+    <div class="action-sheet">
+      <button id="actionCopyBtn" class="action-btn" type="button">Copy Message</button>
+      <button id="actionDeleteBtn" class="action-btn danger" type="button">Delete Message</button>
+      <button id="actionCancelBtn" class="action-btn cancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Study Buddy Settings</h2>
+
+      <div class="field">
+        <label for="apiKeyInput">Google AI Studio Gemini API Key (saved privately on this device)</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste your AIza... Gemini API key" autocomplete="off" />
+      </div>
+
+      <div class="note">
+        <strong>Tip:</strong> Tap any subject in the ☰ menu to start a guided lesson right away. Long-press any message bubble to Copy or Delete it.
+      </div>
+
+      <div class="modal-footer">
+        <button id="clearChatBtn" class="btn-secondary" type="button">Clear Current Chat</button>
+        <button id="closeSettingsBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="saveSettingsBtn" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEYS = {
+        chats: 'mavis_study_chats_v1',
+        activeChatId: 'mavis_active_chat_v1',
+        apiKey: 'mavis_gemini_key_v1',
+        theme: 'mavis_theme_v1'
+      };
+
+      const SUBJECTS = [
+        { name: 'English Language', icon: '📖' },
+        { name: 'Mathematics', icon: '➗' },
+        { name: 'Social Studies', icon: '🌍' },
+        { name: 'Science', icon: '🔬' },
+        { name: 'Computing', icon: '💻' },
+        { name: 'Religious & Moral Education', icon: '🕊️' },
+        { name: 'Career Technology', icon: '🛠️' },
+        { name: 'Creative Arts & Design', icon: '🎨' },
+        { name: 'Physical Education', icon: '🏃' },
+        { name: 'Ghanaian Language (Ga)', icon: '🗣️' }
+      ];
+
+      const SYSTEM_PROMPT = `You are a friendly, patient, encouraging personal study tutor built specifically for Mavis Naa Ayeki Tagoe, a 10-year-old girl in Junior High School 1 (JHS 1 / Basic 7) under Ghana's education system (NaCCA Common Core Programme).
+
+Her exact subjects are:
+1. English Language
+2. Mathematics
+3. Social Studies
+4. Science
+5. Computing
+6. Religious and Moral Education (RME)
+7. Career Technology
+8. Creative Arts and Design
+9. Physical Education
+10. Ghanaian Language (Ga)
+
+STRICT RULES:
+- Your ONLY purpose is to help Mavis learn, understand, revise, and practice these school subjects.
+- If she asks about anything unrelated to her studies (gossip, games, random chat, non-school topics), kindly and cheerfully remind her that you are her study buddy and ask which subject or topic she wants to work on right now.
+- Explain things clearly at a 10-year-old JHS 1 level using simple examples she can relate to in Ghana (cedis, Accra/Ghana daily life, school examples).
+- Always remember and build on what was already discussed earlier in this chat.
+- Encourage her to think and try answering questions step by step instead of only dumping final answers.
+- Use plain, clean formatting that is easy to read on a phone or iPad screen.`;
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {}
+      }
+
+      function makeChat(title, greeting) {
+        return {
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: title || 'New Study Chat',
+          updatedAt: Date.now(),
+          messages: [
+            { role: 'bot', text: greeting || "Hi Mavis! I'm your JHS 1 Study Buddy. Which subject would you like to study today? You can also tap any subject in the ☰ menu." }
+          ]
+        };
+      }
+
+      let apiKey = localStorage.getItem(KEYS.apiKey) || '';
+      let chats = loadJSON(KEYS.chats, []);
+      if (!Array.isArray(chats) || chats.length === 0) {
+        chats = [makeChat()];
+        saveJSON(KEYS.chats, chats);
+      }
+
+      let activeChatId = localStorage.getItem(KEYS.activeChatId) || chats[0].id;
+      if (!chats.some((c) => c.id === activeChatId)) {
+        activeChatId = chats[0].id;
+      }
+
+      function getActiveChat() {
+        let chat = chats.find((c) => c.id === activeChatId);
+        if (!chat) {
+          chat = chats[0] || makeChat();
+          if (!chats.includes(chat)) chats.unshift(chat);
+          activeChatId = chat.id;
+        }
+        return chat;
+      }
+
+      function persistChats() {
+        saveJSON(KEYS.chats, chats);
+        try { localStorage.setItem(KEYS.activeChatId, activeChatId); } catch {}
+      }
+
+      // DOM elements
+      const messagesEl = document.getElementById('messages');
+      const inputEl = document.getElementById('input');
+      const sendBtn = document.getElementById('sendBtn');
+      const statusLabel = document.getElementById('statusLabel');
+      const drawer = document.getElementById('drawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const subjectsListEl = document.getElementById('subjectsList');
+      const chatListEl = document.getElementById('chatList');
+      const settingsModal = document.getElementById('settingsModal');
+      const actionBackdrop = document.getElementById('actionBackdrop');
+
+      let selectedMsgIndex = -1;
+
+      function updateStatus() {
+        statusLabel.textContent = apiKey ? 'JHS 1 Tutor Ready' : 'Add API Key in Menu';
+        document.getElementById('themeDrawerState').textContent = document.body.classList.contains('dark') ? 'Dark' : 'Light';
+      }
+
+      function renderSubjects() {
+        subjectsListEl.innerHTML = '';
+        SUBJECTS.forEach((subj) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'subject-btn';
+          btn.innerHTML = '<span class="subject-icon">' + subj.icon + '</span><span>' + subj.name + '</span>';
+          btn.onclick = () => startSubjectLesson(subj.name);
+          subjectsListEl.appendChild(btn);
+        });
+      }
+
+      function startSubjectLesson(subjectName) {
+        const fresh = makeChat(
+          subjectName,
+          "Let's study " + subjectName + " today! Tell me the topic you're working on, or ask me to start a quick JHS 1 lesson for you."
+        );
+        chats.unshift(fresh);
+        activeChatId = fresh.id;
+        persistChats();
+        renderMessages();
+        renderChatList();
+        closeDrawer();
+      }
+
+      function openDrawer() {
+        renderSubjects();
+        renderChatList();
+        drawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+      }
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+      }
+      document.getElementById('menuBtn').onclick = openDrawer;
+      document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+      drawerBackdrop.onclick = closeDrawer;
+
+      function openActionMenu(index) {
+        const chat = getActiveChat();
+        if (!chat.messages[index]) return;
+        selectedMsgIndex = index;
+        actionBackdrop.classList.add('open');
+      }
+      function closeActionMenu() {
+        selectedMsgIndex = -1;
+        actionBackdrop.classList.remove('open');
+      }
+      actionBackdrop.addEventListener('click', (e) => {
+        if (e.target === actionBackdrop) closeActionMenu();
+      });
+      document.getElementById('actionCancelBtn').onclick = closeActionMenu;
+      document.getElementById('actionCopyBtn').onclick = () => {
+        const chat = getActiveChat();
+        const msg = chat.messages[selectedMsgIndex];
+        if (msg && navigator.clipboard) {
+          navigator.clipboard.writeText(msg.text).catch(() => {});
+        }
+        closeActionMenu();
+      };
+      document.getElementById('actionDeleteBtn').onclick = () => {
+        const chat = getActiveChat();
+        if (selectedMsgIndex >= 0) {
+          chat.messages.splice(selectedMsgIndex, 1);
+          chat.updatedAt = Date.now();
+          persistChats();
+          renderMessages();
+        }
+        closeActionMenu();
+      };
+
+      function renderChatList() {
+        chatListEl.innerHTML = '';
+        chats.forEach((chat) => {
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (chat.id === activeChatId ? ' active' : '');
+          item.onclick = () => {
+            activeChatId = chat.id;
+            persistChats();
+            renderMessages();
+            closeDrawer();
+          };
+
+          const info = document.createElement('div');
+          info.className = 'chat-item-info';
+
+          const title = document.createElement('div');
+          title.className = 'chat-item-title';
+          title.textContent = chat.title || 'New Study Chat';
+
+          const meta = document.createElement('div');
+          meta.className = 'chat-item-meta';
+          meta.textContent = chat.messages.length + ' message' + (chat.messages.length === 1 ? '' : 's');
+
+          info.append(title, meta);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn danger';
+          delBtn.textContent = 'Delete';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteChatById(chat.id);
+          };
+
+          item.append(info, delBtn);
+          chatListEl.appendChild(item);
+        });
+      }
+
+      function createNewChat() {
+        const fresh = makeChat('New Study Chat', "New study session! Which JHS 1 subject are we learning right now?");
+        chats.unshift(fresh);
+        activeChatId = fresh.id;
+        persistChats();
+        renderMessages();
+        renderChatList();
+        closeDrawer();
+      }
+
+      function deleteChatById(id) {
+        if (chats.length === 1) {
+          chats[0] = makeChat('New Study Chat', "Chat cleared! Which subject would you like to study?");
+          activeChatId = chats[0].id;
+        } else {
+          chats = chats.filter((c) => c.id !== id);
+          if (activeChatId === id) activeChatId = chats[0].id;
+        }
+        persistChats();
+        renderMessages();
+        renderChatList();
+      }
+
+      function attachLongPress(el, index) {
+        let timer = null;
+        const start = () => {
+          el.classList.add('pressing');
+          timer = setTimeout(() => {
+            el.classList.remove('pressing');
+            if (navigator.vibrate) navigator.vibrate(25);
+            openActionMenu(index);
+          }, 450);
+        };
+        const cancel = () => {
+          el.classList.remove('pressing');
+          if (timer) { clearTimeout(timer); timer = null; }
+        };
+        el.addEventListener('touchstart', start, { passive: true });
+        el.addEventListener('touchend', cancel);
+        el.addEventListener('touchmove', cancel);
+        el.addEventListener('touchcancel', cancel);
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          openActionMenu(index);
+        });
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        messagesEl.innerHTML = '';
+        chat.messages.forEach((m, index) => {
+          const div = document.createElement('div');
+          div.className = 'msg ' + m.role;
+          div.textContent = m.text;
+          attachLongPress(div, index);
+          messagesEl.appendChild(div);
+        });
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      // Gemini API call with Retentive Memory (last 24 messages)
+      async function getAIReply(chatHistory) {
+        if (!apiKey) {
+          return "Please ask someone to open the ☰ menu → Settings & API Key and paste your Google AI Studio Gemini API key first.";
+        }
+        const recent = chatHistory.slice(-24);
+        try {
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+          const contents = recent.map((m) => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: contents
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            return 'Gemini error: ' + (data?.error?.message || res.statusText) + '. Check the API key in Settings.';
+          }
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Hmm, I didn't get a reply back. Please try asking again.";
+        } catch (err) {
+          return 'Connection issue: ' + (err?.message || 'Could not reach Gemini.') + ' Please check your internet.';
+        }
+      }
+
+      let isSending = false;
+      async function sendMessage() {
+        if (isSending) return;
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        isSending = true;
+        sendBtn.disabled = true;
+        inputEl.value = '';
+
+        const chat = getActiveChat();
+        if (chat.title === 'New Study Chat') {
+          chat.title = text.slice(0, 32) + (text.length > 32 ? '...' : '');
+        }
+        chat.messages.push({ role: 'user', text });
+        chat.updatedAt = Date.now();
+        persistChats();
+        renderMessages();
+
+        const reply = await getAIReply(chat.messages);
+        chat.messages.push({ role: 'bot', text: reply });
+        chat.updatedAt = Date.now();
+        persistChats();
+        renderMessages();
+
+        isSending = false;
+        sendBtn.disabled = false;
+      }
+
+      sendBtn.onclick = sendMessage;
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      document.getElementById('newChatTopBtn').onclick = createNewChat;
+      document.getElementById('newChatDrawerBtn').onclick = createNewChat;
+
+      const savedTheme = localStorage.getItem(KEYS.theme);
+      if (savedTheme === 'dark') document.body.classList.add('dark');
+      document.getElementById('themeDrawerBtn').onclick = () => {
+        const isDark = document.body.classList.toggle('dark');
+        localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+        updateStatus();
+      };
+
+      document.getElementById('settingsDrawerBtn').onclick = () => {
+        closeDrawer();
+        document.getElementById('apiKeyInput').value = apiKey;
+        settingsModal.classList.add('open');
+      };
+      document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.remove('open');
+      });
+
+      document.getElementById('saveSettingsBtn').onclick = () => {
+        apiKey = document.getElementById('apiKeyInput').value.trim();
+        try { localStorage.setItem(KEYS.apiKey, apiKey); } catch {}
+        updateStatus();
+        settingsModal.classList.remove('open');
+      };
+
+      document.getElementById('clearChatBtn').onclick = () => {
+        const chat = getActiveChat();
+        chat.messages = [{ role: 'bot', text: "Fresh start! Which subject would you like to study?" }];
+        chat.title = 'New Study Chat';
+        chat.updatedAt = Date.now();
+        persistChats();
+        renderMessages();
+        settingsModal.classList.remove('open');
+      };
+
+      updateStatus();
+      renderSubjects();
+      renderMessages();
+    })();
+  </script>
+</body>
+</html>
