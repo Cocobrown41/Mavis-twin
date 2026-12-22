@@ -66,9 +66,10 @@
       padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
-      gap: 10px;
+      gap: 8px;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .hamburger-btn {
       width: 38px;
       height: 38px;
@@ -95,19 +96,20 @@
       font-size: 16px;
       flex-shrink: 0;
     }
-    .brand-info h1 { font-size: 16px; font-weight: 700; line-height: 1.1; }
+    .brand-info h1 { font-size: 15px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
     .brand-info span { font-size: 11px; color: var(--muted); }
 
     .pill {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     /* Slide-out Hamburger Drawer */
     .drawer-backdrop {
@@ -123,8 +125,8 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 300px;
-      max-width: 85vw;
+      width: 320px;
+      max-width: 88vw;
       background: var(--surface);
       border-right: 1px solid var(--border);
       box-shadow: var(--shadow);
@@ -160,29 +162,84 @@
       color: var(--muted);
       margin: 14px 0 8px;
     }
-    .subjects-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .subject-btn {
-      width: 100%;
-      text-align: left;
-      padding: 9px 11px;
-      border-radius: 10px;
+
+    /* Accordion Textbook */
+    .tb-subject {
       border: 1px solid var(--border);
+      border-radius: 11px;
       background: var(--surface-2);
+      margin-bottom: 7px;
+      overflow: hidden;
+    }
+    .tb-subject-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
       color: var(--text);
+      padding: 10px 11px;
       font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .tb-subject-left { display: flex; align-items: center; gap: 8px; }
+    .tb-arrow { font-size: 11px; color: var(--muted); }
+    .tb-topics {
+      display: none;
+      padding: 0 8px 8px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tb-subject.open > .tb-topics { display: block; }
+
+    .tb-topic {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .tb-topic-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 12.5px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .tb-subtopics {
+      display: none;
+      padding: 4px 6px 6px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .tb-topic.open > .tb-subtopics { display: block; }
+    .tb-subtopic-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      border-radius: 7px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      transition: 0.15s ease;
+      justify-content: space-between;
     }
-    .subject-btn:active { background: var(--accent-soft); border-color: var(--accent); }
-    .subject-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+    .tb-subtopic-btn:active { background: var(--accent-soft); }
 
     .drawer-chats {
       display: flex;
@@ -217,7 +274,7 @@
       margin-top: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .drawer-action {
@@ -292,6 +349,33 @@
       cursor: pointer;
     }
     .mini-btn.danger { color: var(--danger); }
+
+    /* Textbook Reader Modal */
+    .lesson-card-meta {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .lesson-body {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+    }
+    .lesson-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
 
     /* Long-Press Action Menu */
     .action-backdrop {
@@ -369,7 +453,7 @@
     }
     .icon-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Settings Modal */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -383,7 +467,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       max-height: 88dvh;
       overflow-y: auto;
       background: var(--surface);
@@ -393,7 +477,7 @@
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
-    .modal h2 { font-size: 18px; margin-bottom: 12px; }
+    .modal h2 { font-size: 18px; margin-bottom: 10px; }
     .field { margin-bottom: 14px; }
     .field label {
       display: block;
@@ -402,7 +486,7 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .field input {
+    .field input, .field select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -451,26 +535,29 @@
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="drawer" class="drawer">
     <div class="drawer-header">
-      <h2>Mavis Study Menu</h2>
+      <h2>Mavis Textbook & Menu</h2>
       <button id="closeDrawerBtn" class="mini-btn" type="button">Close</button>
     </div>
 
     <button id="newChatDrawerBtn" class="drawer-action primary" type="button">+ New Study Chat</button>
 
     <div class="drawer-scroll">
-      <div class="drawer-section-label">JHS 1 Subjects</div>
-      <div id="subjectsList" class="subjects-grid"></div>
+      <div class="drawer-section-label">JHS 1 Textbook (Subjects → Topics)</div>
+      <div id="subjectsList"></div>
 
       <div class="drawer-section-label">Your Study Chats</div>
       <div id="chatList" class="drawer-chats"></div>
     </div>
 
     <div class="drawer-footer">
+      <button id="voiceDrawerBtn" class="drawer-action" type="button">
+        <span>Voice Output</span><span id="voiceDrawerState">On</span>
+      </button>
       <button id="themeDrawerBtn" class="drawer-action" type="button">
         <span>Theme</span><span id="themeDrawerState">Light</span>
       </button>
       <button id="settingsDrawerBtn" class="drawer-action" type="button">
-        <span>Settings & API Key</span><span>→</span>
+        <span>Settings & Audio</span><span>→</span>
       </button>
     </div>
   </aside>
@@ -485,7 +572,10 @@
           <span id="statusLabel">Add API Key in Menu</span>
         </div>
       </div>
-      <button id="newChatTopBtn" class="pill" type="button">+ New</button>
+      <div class="header-actions">
+        <button id="voiceToggleBtn" class="pill active" type="button">Voice On</button>
+        <button id="newChatTopBtn" class="pill" type="button">+ New</button>
+      </div>
     </header>
 
     <div id="messages" class="messages"></div>
@@ -496,9 +586,27 @@
     </div>
   </div>
 
+  <!-- Textbook Lesson Reader Modal -->
+  <div id="lessonModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="lessonMeta" class="lesson-card-meta"></div>
+      <h2 id="lessonTitle"></h2>
+      <div id="lessonBody" class="lesson-body"></div>
+      <div class="lesson-actions">
+        <button id="lessonReadBtn" class="btn-primary" type="button">🔊 Read Aloud</button>
+        <button id="lessonStopBtn" class="btn-secondary" type="button">Stop Audio</button>
+        <button id="lessonAskBtn" class="btn-secondary" type="button">Ask Tutor About This</button>
+      </div>
+      <div class="modal-footer">
+        <button id="closeLessonBtn" class="btn-secondary" type="button">Close Textbook</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Long-Press Action Sheet -->
   <div id="actionBackdrop" class="action-backdrop">
     <div class="action-sheet">
+      <button id="actionListenBtn" class="action-btn" type="button">🔊 Listen</button>
       <button id="actionCopyBtn" class="action-btn" type="button">Copy Message</button>
       <button id="actionDeleteBtn" class="action-btn danger" type="button">Delete Message</button>
       <button id="actionCancelBtn" class="action-btn cancel" type="button">Cancel</button>
@@ -508,15 +616,27 @@
   <!-- Settings Modal -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
-      <h2>Study Buddy Settings</h2>
+      <h2>Study Buddy Settings & Audio</h2>
 
       <div class="field">
         <label for="apiKeyInput">Google AI Studio Gemini API Key (saved privately on this device)</label>
         <input id="apiKeyInput" type="password" placeholder="Paste your AIza... Gemini API key" autocomplete="off" />
       </div>
 
+      <div class="field">
+        <label for="voiceSelect">Voice (Browser Audio)</label>
+        <select id="voiceSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="rateSlider">Voice Speed: <span id="rateValue">1.0x</span></label>
+        <input id="rateSlider" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+      </div>
+
+      <button id="testVoiceBtn" class="btn-secondary" type="button">▶ Test Voice</button>
+
       <div class="note">
-        <strong>Tip:</strong> Tap any subject in the ☰ menu to start a guided lesson right away. Long-press any message bubble to Copy or Delete it.
+        <strong>Tip:</strong> Open the ☰ menu to browse subjects, topics, and subtopics like a textbook. Tap <strong>Read Aloud</strong> on any lesson, or long-press any chat bubble to Listen, Copy, or Delete.
       </div>
 
       <div class="modal-footer">
@@ -530,23 +650,201 @@
   <script>
     (function () {
       const KEYS = {
-        chats: 'mavis_study_chats_v1',
-        activeChatId: 'mavis_active_chat_v1',
-        apiKey: 'mavis_gemini_key_v1',
+        chats: 'mavis_study_chats_v2',
+        activeChatId: 'mavis_active_chat_v2',
+        settings: 'mavis_settings_v2',
         theme: 'mavis_theme_v1'
       };
 
-      const SUBJECTS = [
-        { name: 'English Language', icon: '📖' },
-        { name: 'Mathematics', icon: '➗' },
-        { name: 'Social Studies', icon: '🌍' },
-        { name: 'Science', icon: '🔬' },
-        { name: 'Computing', icon: '💻' },
-        { name: 'Religious & Moral Education', icon: '🕊️' },
-        { name: 'Career Technology', icon: '🛠️' },
-        { name: 'Creative Arts & Design', icon: '🎨' },
-        { name: 'Physical Education', icon: '🏃' },
-        { name: 'Ghanaian Language (Ga)', icon: '🗣️' }
+      const TEXTBOOK = [
+        {
+          name: 'English Language', icon: '📖',
+          topics: [
+            {
+              title: 'Grammar',
+              subtopics: [
+                {
+                  title: 'Nouns and Pronouns',
+                  content: 'A noun names a person, place, animal, thing, or idea (for example: Mavis, Accra, book, honesty).\n\nA pronoun replaces a noun so we do not repeat it too much (for example: he, she, it, they, we).\n\nExample: Instead of saying "Mavis read Mavis book," we say "Mavis read her book."'
+                },
+                {
+                  title: 'Verbs and Tenses',
+                  content: 'A verb shows an action or a state of being (like run, write, is, are).\n\nTense tells us when the action happens:\n- Present: I read every evening.\n- Past: I read my notes yesterday.\n- Future: I will read Science tomorrow.'
+                }
+              ]
+            },
+            {
+              title: 'Reading Comprehension',
+              subtopics: [
+                {
+                  title: 'Main Idea and Supporting Details',
+                  content: 'The main idea is the big message a paragraph or passage is mostly about.\n\nSupporting details are the facts, examples, or reasons that explain the main idea.\n\nTip: Always read the first and last sentences carefully to spot the main idea.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Mathematics', icon: '➗',
+          topics: [
+            {
+              title: 'Number & Numeration',
+              subtopics: [
+                {
+                  title: 'Fractions and Decimals',
+                  content: 'A fraction shows part of a whole, like 1/2 (one half) or 3/4 (three quarters).\n\nA decimal is another way to show a fraction using a decimal point. For example, 1/2 = 0.5 and 1/4 = 0.25.\n\nExample: Half of 10 Ghana cedis is 5 Ghana cedis (0.5 of 10 = 5).'
+                },
+                {
+                  title: 'Percentages',
+                  content: 'Percent means out of 100. The symbol is %.\n\nTo turn a fraction into a percentage, multiply by 100.\n\nExample: If Mavis scores 18 out of 20 on a quiz, that is (18 divided by 20) times 100 = 90 percent.'
+                }
+              ]
+            },
+            {
+              title: 'Algebra Basics',
+              subtopics: [
+                {
+                  title: 'Simple Equations',
+                  content: 'An equation has an equals sign showing two sides have the same value, like x + 4 = 10.\n\nTo solve for x, undo the operation on both sides. Subtract 4 from both sides: x = 10 - 4, so x = 6.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Social Studies', icon: '🌍',
+          topics: [
+            {
+              title: 'Environment',
+              subtopics: [
+                {
+                  title: 'Environmental Degradation',
+                  content: 'Environmental degradation happens when land, water, or air becomes damaged or dirty.\n\nCommon causes in Ghana include littering gutters, illegal mining (galamsey), and cutting down trees without planting new ones.\n\nWe can help by disposing of rubbish properly and planting trees.'
+                }
+              ]
+            },
+            {
+              title: 'Citizenship',
+              subtopics: [
+                {
+                  title: 'Rights and Responsibilities',
+                  content: 'A right is something every citizen should enjoy, like the right to education and safety.\n\nA responsibility is a duty we owe our community and country, like obeying laws, respecting elders, and keeping our surroundings clean.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Science', icon: '🔬',
+          topics: [
+            {
+              title: 'Matter',
+              subtopics: [
+                {
+                  title: 'States of Matter',
+                  content: 'Matter is anything that has mass and takes up space.\n\nThe three main states are:\n- Solid: fixed shape and volume (like a stone or desk).\n- Liquid: takes the shape of its container (like water).\n- Gas: spreads out to fill any space (like air).'
+                }
+              ]
+            },
+            {
+              title: 'Living Things',
+              subtopics: [
+                {
+                  title: 'Photosynthesis',
+                  content: 'Photosynthesis is how green plants make their own food.\n\nPlants use sunlight, water from the soil, and carbon dioxide from the air to produce glucose (food) and release oxygen for us to breathe.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Computing', icon: '💻',
+          topics: [
+            {
+              title: 'Computer Systems',
+              subtopics: [
+                {
+                  title: 'Hardware and Software',
+                  content: 'Hardware refers to the physical parts of a computer you can touch, such as the screen, keyboard, mouse, and speakers.\n\nSoftware refers to the programs and apps that tell the hardware what to do, such as Safari, Word, or your Study Buddy app.'
+                },
+                {
+                  title: 'Input and Output Devices',
+                  content: 'Input devices send information into the computer (keyboard, mouse, microphone).\n\nOutput devices show results to the user (monitor, printer, speakers).'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Religious & Moral Education', icon: '🕊️',
+          topics: [
+            {
+              title: 'Moral Values',
+              subtopics: [
+                {
+                  title: 'Honesty and Integrity',
+                  content: 'Honesty means telling the truth and being fair even when nobody is watching.\n\nIntegrity builds trust with family, teachers, and friends. Returning a lost item at school is a good example of honesty.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Career Technology', icon: '🛠️',
+          topics: [
+            {
+              title: 'Health & Safety',
+              subtopics: [
+                {
+                  title: 'Personal Hygiene',
+                  content: 'Personal hygiene means keeping your body and clothes clean to stay healthy.\n\nExamples include bathing daily, brushing your teeth twice a day, washing hands with soap before eating, and keeping fingernails trimmed.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Creative Arts & Design', icon: '🎨',
+          topics: [
+            {
+              title: 'Elements of Design',
+              subtopics: [
+                {
+                  title: 'Line, Shape, and Colour',
+                  content: 'Line is a mark made by a pencil or brush moving across a surface.\n\nShape is a flat, closed area like a circle, square, or triangle.\n\nColour helps express mood and make artwork bright and meaningful.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Physical Education', icon: '🏃',
+          topics: [
+            {
+              title: 'Fitness & Health',
+              subtopics: [
+                {
+                  title: 'Warm-up and Cool-down',
+                  content: 'Before playing sports or exercising, always warm up with light jogging and stretching to wake up your muscles and prevent injury.\n\nAfter exercise, cool down with slow walking and gentle stretches to help your heartbeat return to normal.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          name: 'Ghanaian Language (Ga)', icon: '🗣️',
+          topics: [
+            {
+              title: 'Greetings & Culture',
+              subtopics: [
+                {
+                  title: 'Everyday Ga Greetings',
+                  content: 'In Ga, greetings show respect and warmth:\n- Ojekoo! (Good morning)\n- Shwɛmɔ / Oyiwala dɔŋŋ (Thank you)\n- Bo lɛ oshɛ? (How are you?)\n\nRemember to greet elders politely every morning and evening.'
+                }
+              ]
+            }
+          ]
+        }
       ];
 
       const SYSTEM_PROMPT = `You are a friendly, patient, encouraging personal study tutor built specifically for Mavis Naa Ayeki Tagoe, a 10-year-old girl in Junior High School 1 (JHS 1 / Basic 7) under Ghana's education system (NaCCA Common Core Programme).
@@ -566,10 +864,16 @@ Her exact subjects are:
 STRICT RULES:
 - Your ONLY purpose is to help Mavis learn, understand, revise, and practice these school subjects.
 - If she asks about anything unrelated to her studies (gossip, games, random chat, non-school topics), kindly and cheerfully remind her that you are her study buddy and ask which subject or topic she wants to work on right now.
-- Explain things clearly at a 10-year-old JHS 1 level using simple examples she can relate to in Ghana (cedis, Accra/Ghana daily life, school examples).
+- Explain things clearly at a 10-year-old JHS 1 level using simple examples she can relate to in Ghana.
 - Always remember and build on what was already discussed earlier in this chat.
-- Encourage her to think and try answering questions step by step instead of only dumping final answers.
-- Use plain, clean formatting that is easy to read on a phone or iPad screen.`;
+- Write in plain, natural spoken English — NO markdown asterisks, NO hashtags, NO emojis, and avoid spelling things out in all-caps so text-to-speech reads aloud naturally.`;
+
+      const DEFAULT_SETTINGS = {
+        apiKey: '',
+        voiceEnabled: true,
+        voiceName: '',
+        rate: 1.0
+      };
 
       function loadJSON(key, fallback) {
         try {
@@ -579,11 +883,8 @@ STRICT RULES:
           return fallback;
         }
       }
-
       function saveJSON(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch {}
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
       }
 
       function makeChat(title, greeting) {
@@ -592,12 +893,12 @@ STRICT RULES:
           title: title || 'New Study Chat',
           updatedAt: Date.now(),
           messages: [
-            { role: 'bot', text: greeting || "Hi Mavis! I'm your JHS 1 Study Buddy. Which subject would you like to study today? You can also tap any subject in the ☰ menu." }
+            { role: 'bot', text: greeting || "Hi Mavis! I'm your JHS 1 Study Buddy. Open the menu to browse your textbook or ask me a question!" }
           ]
         };
       }
 
-      let apiKey = localStorage.getItem(KEYS.apiKey) || '';
+      let settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(KEYS.settings, {}));
       let chats = loadJSON(KEYS.chats, []);
       if (!Array.isArray(chats) || chats.length === 0) {
         chats = [makeChat()];
@@ -629,47 +930,173 @@ STRICT RULES:
       const inputEl = document.getElementById('input');
       const sendBtn = document.getElementById('sendBtn');
       const statusLabel = document.getElementById('statusLabel');
+      const voiceToggleBtn = document.getElementById('voiceToggleBtn');
       const drawer = document.getElementById('drawer');
       const drawerBackdrop = document.getElementById('drawerBackdrop');
       const subjectsListEl = document.getElementById('subjectsList');
       const chatListEl = document.getElementById('chatList');
       const settingsModal = document.getElementById('settingsModal');
+      const lessonModal = document.getElementById('lessonModal');
       const actionBackdrop = document.getElementById('actionBackdrop');
 
       let selectedMsgIndex = -1;
+      let currentLesson = null;
 
       function updateStatus() {
-        statusLabel.textContent = apiKey ? 'JHS 1 Tutor Ready' : 'Add API Key in Menu';
+        statusLabel.textContent = settings.apiKey ? 'JHS 1 Tutor Ready' : 'Add API Key in Menu';
+        voiceToggleBtn.textContent = settings.voiceEnabled ? 'Voice On' : 'Voice Off';
+        voiceToggleBtn.classList.toggle('active', Boolean(settings.voiceEnabled));
+        document.getElementById('voiceDrawerState').textContent = settings.voiceEnabled ? 'On' : 'Off';
         document.getElementById('themeDrawerState').textContent = document.body.classList.contains('dark') ? 'Dark' : 'Light';
       }
 
-      function renderSubjects() {
+      // Voices & Audio (same cleanForSpeech logic as Coco)
+      let voices = [];
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        voices = window.speechSynthesis.getVoices() || [];
+        const select = document.getElementById('voiceSelect');
+        select.innerHTML = '<option value="">Default Device Voice</option>';
+        voices.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = v.name + ' (' + v.lang + ')';
+          if (v.name === settings.voiceName) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function cleanForSpeech(text) {
+        return String(text || '')
+          .replace(/[*_`~#>]/g, '')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+          .replace(/\b([A-Z]{2,})\b/g, (m) => {
+            if (m === 'AI') return 'A I';
+            if (m === 'JHS') return 'J H S';
+            if (m === 'RME') return 'R M E';
+            return m.toLowerCase();
+          })
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return;
+        const cleaned = cleanForSpeech(text);
+        if (!cleaned) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          utter.rate = Number(settings.rate) || 1.0;
+          const chosen = voices.find((v) => v.name === settings.voiceName);
+          if (chosen) utter.voice = chosen;
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+      }
+
+      // Render Textbook Accordion
+      function renderTextbook() {
         subjectsListEl.innerHTML = '';
-        SUBJECTS.forEach((subj) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'subject-btn';
-          btn.innerHTML = '<span class="subject-icon">' + subj.icon + '</span><span>' + subj.name + '</span>';
-          btn.onclick = () => startSubjectLesson(subj.name);
-          subjectsListEl.appendChild(btn);
+        TEXTBOOK.forEach((subj) => {
+          const subjWrap = document.createElement('div');
+          subjWrap.className = 'tb-subject';
+
+          const subjBtn = document.createElement('button');
+          subjBtn.type = 'button';
+          subjBtn.className = 'tb-subject-btn';
+          subjBtn.innerHTML = '<span class="tb-subject-left"><span>' + subj.icon + '</span><span>' + subj.name + '</span></span><span class="tb-arrow">▸</span>';
+          subjBtn.onclick = () => {
+            const isOpen = subjWrap.classList.toggle('open');
+            subjBtn.querySelector('.tb-arrow').textContent = isOpen ? '▾' : '▸';
+          };
+
+          const topicsWrap = document.createElement('div');
+          topicsWrap.className = 'tb-topics';
+
+          subj.topics.forEach((topic) => {
+            const topicWrap = document.createElement('div');
+            topicWrap.className = 'tb-topic';
+
+            const topicBtn = document.createElement('button');
+            topicBtn.type = 'button';
+            topicBtn.className = 'tb-topic-btn';
+            topicBtn.innerHTML = '<span>' + topic.title + '</span><span class="tb-arrow">▸</span>';
+            topicBtn.onclick = () => {
+              const isOpen = topicWrap.classList.toggle('open');
+              topicBtn.querySelector('.tb-arrow').textContent = isOpen ? '▾' : '▸';
+            };
+
+            const subWrap = document.createElement('div');
+            subWrap.className = 'tb-subtopics';
+
+            topic.subtopics.forEach((sub) => {
+              const subBtn = document.createElement('button');
+              subBtn.type = 'button';
+              subBtn.className = 'tb-subtopic-btn';
+              subBtn.innerHTML = '<span>• ' + sub.title + '</span><span>🔊</span>';
+              subBtn.onclick = () => openLesson(subj.name, topic.title, sub.title, sub.content);
+              subWrap.appendChild(subBtn);
+            });
+
+            topicWrap.append(topicBtn, subWrap);
+            topicsWrap.appendChild(topicWrap);
+          });
+
+          subjWrap.append(subjBtn, topicsWrap);
+          subjectsListEl.appendChild(subjWrap);
         });
       }
 
-      function startSubjectLesson(subjectName) {
-        const fresh = makeChat(
-          subjectName,
-          "Let's study " + subjectName + " today! Tell me the topic you're working on, or ask me to start a quick JHS 1 lesson for you."
-        );
+      function openLesson(subject, topic, subtopic, content) {
+        currentLesson = { subject, topic, subtopic, content };
+        document.getElementById('lessonMeta').textContent = subject + ' → ' + topic;
+        document.getElementById('lessonTitle').textContent = subtopic;
+        document.getElementById('lessonBody').textContent = content;
+        closeDrawer();
+        lessonModal.classList.add('open');
+      }
+
+      document.getElementById('lessonReadBtn').onclick = () => {
+        if (currentLesson) speakText(currentLesson.subtopic + '. ' + currentLesson.content);
+      };
+      document.getElementById('lessonStopBtn').onclick = stopSpeech;
+      document.getElementById('lessonAskBtn').onclick = () => {
+        if (!currentLesson) return;
+        stopSpeech();
+        const prompt = 'I just read the textbook note on ' + currentLesson.subtopic + ' under ' + currentLesson.subject + '. Can you explain it more simply and give me one practice question?';
+        lessonModal.classList.remove('open');
+        const fresh = makeChat(currentLesson.subtopic, "Let's practice " + currentLesson.subtopic + " together!");
         chats.unshift(fresh);
         activeChatId = fresh.id;
         persistChats();
         renderMessages();
-        renderChatList();
-        closeDrawer();
-      }
+        sendMessage(prompt);
+      };
+      document.getElementById('closeLessonBtn').onclick = () => {
+        stopSpeech();
+        lessonModal.classList.remove('open');
+      };
+      lessonModal.addEventListener('click', (e) => {
+        if (e.target === lessonModal) {
+          stopSpeech();
+          lessonModal.classList.remove('open');
+        }
+      });
 
+      // Drawer & Chats
       function openDrawer() {
-        renderSubjects();
+        renderTextbook();
         renderChatList();
         drawer.classList.add('open');
         drawerBackdrop.classList.add('open');
@@ -683,8 +1110,7 @@ STRICT RULES:
       drawerBackdrop.onclick = closeDrawer;
 
       function openActionMenu(index) {
-        const chat = getActiveChat();
-        if (!chat.messages[index]) return;
+        if (!getActiveChat().messages[index]) return;
         selectedMsgIndex = index;
         actionBackdrop.classList.add('open');
       }
@@ -696,12 +1122,14 @@ STRICT RULES:
         if (e.target === actionBackdrop) closeActionMenu();
       });
       document.getElementById('actionCancelBtn').onclick = closeActionMenu;
+      document.getElementById('actionListenBtn').onclick = () => {
+        const msg = getActiveChat().messages[selectedMsgIndex];
+        if (msg) speakText(msg.text);
+        closeActionMenu();
+      };
       document.getElementById('actionCopyBtn').onclick = () => {
-        const chat = getActiveChat();
-        const msg = chat.messages[selectedMsgIndex];
-        if (msg && navigator.clipboard) {
-          navigator.clipboard.writeText(msg.text).catch(() => {});
-        }
+        const msg = getActiveChat().messages[selectedMsgIndex];
+        if (msg && navigator.clipboard) navigator.clipboard.writeText(msg.text).catch(() => {});
         closeActionMenu();
       };
       document.getElementById('actionDeleteBtn').onclick = () => {
@@ -726,18 +1154,14 @@ STRICT RULES:
             renderMessages();
             closeDrawer();
           };
-
           const info = document.createElement('div');
           info.className = 'chat-item-info';
-
           const title = document.createElement('div');
           title.className = 'chat-item-title';
           title.textContent = chat.title || 'New Study Chat';
-
           const meta = document.createElement('div');
           meta.className = 'chat-item-meta';
           meta.textContent = chat.messages.length + ' message' + (chat.messages.length === 1 ? '' : 's');
-
           info.append(title, meta);
 
           const delBtn = document.createElement('button');
@@ -814,14 +1238,14 @@ STRICT RULES:
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
 
-      // Gemini API call with Retentive Memory (last 24 messages)
+      // Gemini API call with Retentive Memory
       async function getAIReply(chatHistory) {
-        if (!apiKey) {
-          return "Please ask someone to open the ☰ menu → Settings & API Key and paste your Google AI Studio Gemini API key first.";
+        if (!settings.apiKey) {
+          return "Please open the menu, go to Settings and Audio, and paste your Google AI Studio Gemini API key first.";
         }
         const recent = chatHistory.slice(-24);
         try {
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(settings.apiKey);
           const contents = recent.map((m) => ({
             role: m.role === 'user' ? 'user' : 'model',
             parts: [{ text: m.text }]
@@ -845,9 +1269,9 @@ STRICT RULES:
       }
 
       let isSending = false;
-      async function sendMessage() {
+      async function sendMessage(textOverride) {
         if (isSending) return;
-        const text = inputEl.value.trim();
+        const text = String(textOverride ?? inputEl.value).trim();
         if (!text) return;
 
         isSending = true;
@@ -869,11 +1293,12 @@ STRICT RULES:
         persistChats();
         renderMessages();
 
+        if (settings.voiceEnabled) speakText(reply);
         isSending = false;
         sendBtn.disabled = false;
       }
 
-      sendBtn.onclick = sendMessage;
+      sendBtn.onclick = () => sendMessage();
       inputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
@@ -883,6 +1308,15 @@ STRICT RULES:
 
       document.getElementById('newChatTopBtn').onclick = createNewChat;
       document.getElementById('newChatDrawerBtn').onclick = createNewChat;
+
+      function toggleVoice() {
+        settings.voiceEnabled = !settings.voiceEnabled;
+        saveJSON(KEYS.settings, settings);
+        updateStatus();
+        if (!settings.voiceEnabled) stopSpeech();
+      }
+      voiceToggleBtn.onclick = toggleVoice;
+      document.getElementById('voiceDrawerBtn').onclick = toggleVoice;
 
       const savedTheme = localStorage.getItem(KEYS.theme);
       if (savedTheme === 'dark') document.body.classList.add('dark');
@@ -894,21 +1328,32 @@ STRICT RULES:
 
       document.getElementById('settingsDrawerBtn').onclick = () => {
         closeDrawer();
-        document.getElementById('apiKeyInput').value = apiKey;
+        document.getElementById('apiKeyInput').value = settings.apiKey;
+        document.getElementById('rateSlider').value = settings.rate;
+        document.getElementById('rateValue').textContent = settings.rate + 'x';
+        populateVoices();
         settingsModal.classList.add('open');
       };
       document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
       settingsModal.addEventListener('click', (e) => {
         if (e.target === settingsModal) settingsModal.classList.remove('open');
       });
-
+      document.getElementById('rateSlider').oninput = (e) => {
+        document.getElementById('rateValue').textContent = e.target.value + 'x';
+      };
+      document.getElementById('testVoiceBtn').onclick = () => {
+        settings.voiceName = document.getElementById('voiceSelect').value;
+        settings.rate = Number(document.getElementById('rateSlider').value);
+        speakText('Hi Mavis! I am your JHS 1 study buddy. Ready to learn together?');
+      };
       document.getElementById('saveSettingsBtn').onclick = () => {
-        apiKey = document.getElementById('apiKeyInput').value.trim();
-        try { localStorage.setItem(KEYS.apiKey, apiKey); } catch {}
+        settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+        settings.voiceName = document.getElementById('voiceSelect').value;
+        settings.rate = Number(document.getElementById('rateSlider').value);
+        saveJSON(KEYS.settings, settings);
         updateStatus();
         settingsModal.classList.remove('open');
       };
-
       document.getElementById('clearChatBtn').onclick = () => {
         const chat = getActiveChat();
         chat.messages = [{ role: 'bot', text: "Fresh start! Which subject would you like to study?" }];
@@ -920,7 +1365,7 @@ STRICT RULES:
       };
 
       updateStatus();
-      renderSubjects();
+      renderTextbook();
       renderMessages();
     })();
   </script>
